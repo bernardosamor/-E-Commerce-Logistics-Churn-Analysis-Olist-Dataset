@@ -7,41 +7,42 @@
 
 ## 📌 Visão Geral do Projeto
 
-Este projeto consiste em um **estudo de caso completo de Business Intelligence e Analytics** realizado sobre a base de dados pública do e-commerce Olist. 
+Análise em SQL (MySQL) e Power BI sobre a base pública da Olist (~113 mil itens de pedido) para medir quanto o atraso na entrega afeta a nota do cliente e se ele também derruba a recompra.
 
-O objetivo principal foi mapear **gargalos operacionais de logística**, mensurar o impacto das entregas fora do prazo na satisfação do cliente (*NPS/Reviews*) e mensurar se o cálculo afeta a recompra.
+Resultado: o atraso derruba a nota (pedidos com 4 a 7 dias de atraso passam de 6,7% para 58,6% de nota 1, cerca de 9x), mas não explica o churn: ele é de ~97% com ou sem atraso (97,5% vs 97,0%).
 
 ---
 
 ## 💡 Problema de Negócio
 
-No mapeamento de gatilhos de baixa *performance* da base de dados, foi reparado um alto volume de avaliações nota 1. Estas avaliações foram ligadas a comentários de logística da empresa, principalmente de atraso nas entregas das mercadorias. Entregar com atraso causa prejuízos financeiros imediatos (como retenção de faturamento ou reembolsos). No entanto, o verdadeiro custo invisível de uma falha logística é a perda da recorrência de compra.
+Avaliações nota 1 concentram muitos comentários sobre logística (atraso, demora, "não chegou"). A pergunta do projeto: o atraso é só um problema de satisfação ou também faz o cliente deixar de comprar? A resposta muda onde a empresa deve investir: em prazo de entrega ou em retenção. 
 
 ## 🧠 Hipóteses que guiaram o projeto
 
-* ** Status de vendas em que contrariavam o sucesso (canceladas, indisponível e afins), correspondem a um relevante faturamento não concretizado.
-   * ** Resultado: ❌ Refutado** Faturamento referente a vendas canceladas e indisponíveis somadas chega a apenas 1,68% do faturamento total da empresa.
-* ** Haveria formas de pagamento em que poderiam ocasionar gatilho de cancelamento pela necessidade de se realizar o processo manualmente (EX: boleto).
-   * ** Resultado: ❌ Refutado** Boleto representa 19,9% das transações totais porém apenas 15,2% das transações com status cancelado. Por outro lado, o **voucher** representa 3,9% das transações totais e 15,04% das transações canceladas.
-* ** Atrasos poderiam ser gatilhos de problemas de retenção de clientes
-   * ** Resultado: ❌ Refutado** Clientes com suas entregas após o prazo determinado pela empresa tem o churn apenas 0,5% maior que entregas no prazo (97% x 97,5%).
+* **O atraso na entrega piora a avaliação do cliente.**
+  * **Resultado: ✅ Confirmado** A nota média em pedidos entregue no prazo é de 4,29. Pedidos atrasados apresentam nota de 2,27. Além disso, atrasar o pedido em um período de 4 a 7 dias eleva a proporção de avaliações nota 1 em até 9 vezes (de 6,7% no prazo para 58,6% nesta faixa de atraso mencionada)
+* **O atraso faz o cliente não voltar a comprar.**
+   * **Resultado: ❌ Refutado** O churn é de 97,5% nos pedidos no prazo e 97,0% nos atrasados: praticamente igual.
+* **Pedidos cancelados/indisponíveis representam faturamento relevante não realizado**
+   * **Resultado: ❌ Refutado** Somam 1,68% do faturamento total.
+
 
 ## 📈 Impacto de Negócio
- **Insight Crítico:** o atraso na entrega é o principal fator de avaliações ruins. Pedidos atrasados têm nota média de 2,56 (46,4% de nota 1), contra 4,29 (6,6% de nota 1) dos entregues no prazo.
+ **Insight Crítico:** o atraso na entrega é o principal fator de avaliações ruins. Pedidos atrasados têm nota média de 2,27 (46% de nota 1), contra 4,29 (6,6% de nota 1) dos entregues no prazo.
 
 ---
 
 ## 🛠️ Tecnologias & Ferramentas Utilizadas
 
-- **Linguagens:** MySQL.
-- **RoadMap do Projeto:**
-  - * Modelagem e limpeza de dados relacionais.
-  - * Consultas avançadas (CTEs, *Subqueries*, *Window Functions* e Agrupamentos) para cálculo de retenção e comportamento de recompra.
+* **Linguagens:** MySQL.
+* **RoadMap do Projeto:**
+  * Modelagem e limpeza de dados relacionais.
+  * Consultas avançadas (CTEs, *Subqueries*, *Window Functions* e Agrupamentos) para cálculo de retenção e comportamento de recompra.
 
-- **Linguagem:** Power BI (DAX).
-  - * Modelagem de dados em esquema estrela (*Star Schema*).
-  - * Criação de métricas e KPIs dinâmicos utilizando **DAX** (Contextos de Filtro e Avaliação).
-  - * Design de dashboards interativos com *Tooltips* de apoio, navegação intuitiva e foco em *Data Storytelling*.
+* **Linguagem:** Power BI (DAX).
+  * Modelagem de dados em esquema estrela (*Star Schema*).
+  * Criação de métricas e KPIs dinâmicos utilizando **DAX** (Contextos de Filtro e Avaliação).
+  * Design de dashboards interativos com *Tooltips* de apoio, navegação intuitiva e foco em *Data Storytelling*.
 
 * **LLMs & Prompt Engineering:** 
   * Uso de IA aplicada para otimização de queries SQL complexas e aceleração da estruturação das análises de negócio.
@@ -50,11 +51,18 @@ No mapeamento de gatilhos de baixa *performance* da base de dados, foi reparado 
 
 ## 💡 Principais Insights & Resultados
 
-* **🚚 Impacto do Frete na Satisfação:** Buscando entender a natureza da alta proporção de avaliações nota 1 se comparada as outras, tracei a causa até a logística da empresa atrases de palavras chave como: **atraso, demora, não chegou, prazo, entrega**. Assim sendo, **25,04%** de todas as avaliações com Nota 1 na plataforma possuem relação direta com atrasos ou falhas logísticas (em comparação com apenas ~6% associadas a problemas de qualidade do produto).
-* **🚚 Discrepância de atraso entre estados da mesma região:** O alto volume de público consumidor ou, principalmente, a proximidade geográficas com HUBs de distribuição não garante pouco ou nenhum atraso. Enquanto estados distribuidores como MG e SP apresentam baixo índices percentuais de atraso, polos vizinhos e com muita demanda como o RJ, tem desempenho consideravelmente piores.
-* **💰 Risco Financeiro:** Mais de **R$ 985 mil** em faturamento ficaram diretamente retidos em pedidos entregues após o prazo estipulado.
+* **Atraso e nota:** a nota 1 passa de 6,7% (no prazo) para 58,6% (4 a 7 dias de atraso).associadas a problemas de qualidade do produto).
+* **Atraso e retenção:** o churn é de ~97% com ou sem atraso. Como quase ninguém recompra de qualquer forma, melhorar o prazo tende a melhorar a nota, não a recompra. Reter exige outra alavanca.
+* **Causa das notas baixas:** 25,04% das avaliações nota 1 citam atraso ou falha logística (palavras-chave: atraso, demora, "não chegou", prazo, entrega), contra ~6% ligadas à qualidade do produto.
+* **Atraso varia entre estados vizinhos:** MG e SP têm baixo índice de atraso, enquanto o RJ, com muita demanda e perto dos hubs, tem desempenho bem pior. Proximidade e volume não garantem prazo.
+* **Faturamento exposto:** mais de R$ 985 mil em pedidos entregues após o prazo.
 
 ---
+## ⚠️ Limitações
+
+
+
+
 
 ## 📊 Estrutura do Dashboard (Power BI)
 
@@ -65,17 +73,19 @@ O relatório foi estruturado em visão executiva e detalhada:
 3. **Análise de Logística:** Representação gráfica por UF referente ao impacto no faturamento e de gargalos de entrega do serviço.
 4. **Tooltips Personalizados:** Abas ocultas nas quais criei meus tooltips personalizados para as duas principais visualizações do Dashboard.
 
+
+
 ## 📸 Prints do Projeto.
 
-* ** Visão Geral & Financeira:** 
+* **Visão Geral & Financeira:**
 
-<img width="1301" height="712" alt="Visão Geral   Financeira" src="https://github.com/user-attachments/assets/1c43cd7f-1566-47c0-95b5-6eab65fc2ea9" />
+<img width="1163" height="656" alt="{B991AE08-89D2-4845-9AFC-50578B189BEF}" src="https://github.com/user-attachments/assets/b86c6b74-db85-4b4c-ba91-ceb464a6b5d8" />
 
 ---
 
-* ** Visão de Logística:** 
+* **Visão de Logística:** 
 
-<img width="1301" height="738" alt="Visão de Logística" src="https://github.com/user-attachments/assets/66b14d81-b762-4e21-9939-738cff4332ac" />
+<img width="1159" height="651" alt="{823BAD14-7D16-4F0C-A37F-7F8811AABFB8}" src="https://github.com/user-attachments/assets/86d71d8a-b571-4833-9a4a-d3f6401253a1" />
 
 ---
 
