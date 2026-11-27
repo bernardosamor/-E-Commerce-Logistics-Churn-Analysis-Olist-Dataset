@@ -1,4 +1,4 @@
-# 🛒 Impacto de Atraso avaliação e retenção de E-Commerce | Olist Dataset
+# 🛒 Impacto de Atraso em avaliação e retenção de E-Commerce | Olist Dataset
 
 ![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
 ![MySQL](https://img.shields.io/badge/MySQL-00000F?style=for-the-badge&logo=mysql&logoColor=white)
